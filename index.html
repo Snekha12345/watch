@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chrono — Modern Watch Store</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#ffcc00; --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.04);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg, #071021 0%, var(--bg) 100%);color:#e6eef8;line-height:1.4}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px}
+    .logo{display:flex;gap:12px;align-items:center}
+    .logo .mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#ff8a00);display:flex;align-items:center;justify-content:center;color:#071021;font-weight:800}
+    nav a{color:var(--muted);text-decoration:none;margin-left:18px}
+    .container{max-width:1100px;margin:28px auto;padding:0 20px}
+
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center}
+    .hero .copy h1{font-size:2.2rem;margin:0 0 8px}
+    .hero .copy p{color:var(--muted);margin:0 0 18px}
+    .cta{display:flex;gap:12px}
+    .btn{background:var(--accent);color:#071021;padding:12px 18px;border-radius:11px;border:0;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(255,204,0,0.15)}
+
+    /* Watch preview card */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:22px;box-shadow:0 6px 30px rgba(2,6,23,0.7)}
+    .watch-preview{display:flex;flex-direction:column;align-items:center;gap:10px}
+    .watch-canvas{width:320px;height:320px;display:grid;place-items:center}
+    .controls{display:flex;gap:8px;align-items:center;}
+    .color-swatch{width:34px;height:34px;border-radius:9px;cursor:pointer;border:2px solid rgba(255,255,255,0.06)}
+
+    /* Features */
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+    .feature{background:var(--glass);padding:12px;border-radius:10px;color:var(--muted)}
+
+    /* Products */
+    .products{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+    .prod{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px}
+    .prod h3{margin:12px 0 6px}
+    .price{font-weight:800}
+
+    footer{padding:28px;text-align:center;color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .products{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:600px){
+      header{padding:12px}
+      .products{grid-template-columns:1fr}
+      .hero .copy h1{font-size:1.6rem}
+      .watch-canvas{width:260px;height:260px}
+    }
+
+    /* Simple modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.6)}
+    .modal.open{display:flex}
+    .modal .dialog{background:#071826;padding:18px;border-radius:12px;max-width:520px;width:95%}
+
+    /* subtle hover */
+    .prod:hover{transform:translateY(-6px);transition:transform .22s}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><div class="mark">C</div><div><strong>Chrono</strong><div style="font-size:12px;color:var(--muted)">Modern watches</div></div></div>
+    <nav aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#products">Products</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="copy">
+        <h1>Timeless design. Modern tech.</h1>
+        <p>Chrono blends classic craftsmanship with smart features — analogue feel with digital accuracy. Live demo below shows a working watch face.</p>
+        <div class="cta">
+          <button class="btn" id="buyNow">Buy Now</button>
+          <button class="btn ghost" id="tryLive">Try Live</button>
+        </div>
+        <div id="features" class="features">
+          <div class="feature"><strong>Water resistant</strong><div style="font-size:13px">Up to 50m</div></div>
+          <div class="feature"><strong>Battery</strong><div style="font-size:13px">7 days typical</div></div>
+          <div class="feature"><strong>Movement</strong><div style="font-size:13px">Hybrid analogue-quartz</div></div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <div class="watch-preview">
+          <div class="watch-canvas card" role="img" aria-label="Interactive watch face">
+            <!-- inline SVG watch face will be drawn by JS into this container -->
+            <canvas id="watchCanvas" width="320" height="320" style="border-radius:12px"></canvas>
+          </div>
+          <div class="controls">
+            <div>Strap:</div>
+            <div class="color-swatch" data-color="#222" style="background:#222"></div>
+            <div class="color-swatch" data-color="#c0392b" style="background:#c0392b"></div>
+            <div class="color-swatch" data-color="#2c3e50" style="background:#2c3e50"></div>
+            <div class="color-swatch" data-color="#7f8c8d" style="background:#7f8c8d"></div>
+            <div style="margin-left:8px;color:var(--muted);font-size:13px">Local time</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="products">
+      <h2 style="margin-top:26px">Our collection</h2>
+      <div class="products">
+        <article class="prod card">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#1b2a3a,#10202c);display:grid;place-items:center">A</div>
+            <div>
+              <h3>Chrono Classic</h3>
+              <div class="price">₹6,499</div>
+            </div>
+          </div>
+          <p style="color:var(--muted);font-size:14px;margin-top:10px">Minimal analogue face, sapphire glass, leather strap.</p>
+        </article>
+
+        <article class="prod card">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#39221b,#4b1f1f);display:grid;place-items:center">B</div>
+            <div>
+              <h3>Chrono Sport</h3>
+              <div class="price">₹8,799</div>
+            </div>
+          </div>
+          <p style="color:var(--muted);font-size:14px;margin-top:10px">Rugged build, chronograph, silicone strap.</p>
+        </article>
+
+        <article class="prod card">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#223a2b,#16361f);display:grid;place-items:center">C</div>
+            <div>
+              <h3>Chrono Hybrid</h3>
+              <div class="price">₹12,999</div>
+            </div>
+          </div>
+          <p style="color:var(--muted);font-size:14px;margin-top:10px">Smart features: notifications, step counter, but classic hands.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer id="contact">Questions? Email <a href="mailto:support@chrono.example" style="color:var(--accent)">support@chrono.example</a></footer>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="dialog card">
+      <h3>Buy Chrono</h3>
+      <p style="color:var(--muted)">This is a demo checkout modal — replace with your payment flow.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+        <button class="btn ghost" id="closeModal">Close</button>
+        <button class="btn">Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple interactive watch face rendered on canvas
+    const canvas = document.getElementById('watchCanvas');
+    const ctx = canvas.getContext('2d');
+    let strapColor = '#222';
+
+    function drawWatch(){
+      const w = canvas.width, h = canvas.height, cx = w/2, cy = h/2, r = Math.min(cx,cy)-10;
+      ctx.clearRect(0,0,w,h);
+
+      // background
+      const grd = ctx.createRadialGradient(cx-20,cy-20,r*0.2,cx,cy,r);
+      grd.addColorStop(0,'#0b1b29');
+      grd.addColorStop(1,'#04111a');
+      ctx.fillStyle = grd;
+      ctx.beginPath();ctx.arc(cx,cy,r+6,0,Math.PI*2);ctx.fill();
+
+      // strap (top/bottom)
+      ctx.fillStyle = strapColor;
+      ctx.fillRect(cx - 40, -20, 80, cy - r + 8);
+      ctx.fillRect(cx - 40, cy + r - 8, 80, h);
+
+      // bezel
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+      ctx.lineWidth = 10;ctx.strokeStyle = 'rgba(255,255,255,0.03)';ctx.stroke();
+
+      // inner dial
+      ctx.beginPath();ctx.arc(cx,cy,r-18,0,Math.PI*2);ctx.fillStyle = 'rgba(0,0,0,0.25)';ctx.fill();
+
+      // hour markers
+      for(let i=0;i<12;i++){
+        const ang = (i/12)*Math.PI*2 - Math.PI/2;
+        const x1 = cx + Math.cos(ang)*(r-40);
+        const y1 = cy + Math.sin(ang)*(r-40);
+        const x2 = cx + Math.cos(ang)*(r-22);
+        const y2 = cy + Math.sin(ang)*(r-22);
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth = (i%3===0?4:2);ctx.strokeStyle = 'rgba(230,238,248,0.9)';ctx.stroke();
+      }
+
+      // tick marks (minutes)
+      for(let i=0;i<60;i++){
+        const ang = (i/60)*Math.PI*2 - Math.PI/2;
+        const x1 = cx + Math.cos(ang)*(r-30);
+        const y1 = cy + Math.sin(ang)*(r-30);
+        const x2 = cx + Math.cos(ang)*(r-26);
+        const y2 = cy + Math.sin(ang)*(r-26);
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth = 1;ctx.strokeStyle = 'rgba(230,238,248,0.4)';ctx.stroke();
+      }
+
+      // hands
+      const now = new Date();
+      const sec = now.getSeconds() + now.getMilliseconds()/1000;
+      const min = now.getMinutes() + sec/60;
+      const hr = (now.getHours()%12) + min/60;
+
+      // hour
+      drawHand(hr/12*Math.PI*2 - Math.PI/2, r*0.45, 8);
+      // minute
+      drawHand(min/60*Math.PI*2 - Math.PI/2, r*0.65, 6);
+      // second
+      drawHand(sec/60*Math.PI*2 - Math.PI/2, r*0.78, 2, 'rgba(255,204,0,0.95)');
+
+      // center pin
+      ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.95)';ctx.fill();
+
+      // date window
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.fillRect(cx+40,cy+40,42,24);
+      ctx.fillStyle = '#071021';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(now.getDate(), cx+61, cy+52);
+    }
+
+    function drawHand(angle, length, width, color='rgba(230,238,248,0.95)'){
+      const cx = canvas.width/2, cy = canvas.height/2;
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.lineTo(cx + Math.cos(angle)*length, cy + Math.sin(angle)*length);
+      ctx.lineWidth = width;ctx.lineCap='round';ctx.strokeStyle = color;ctx.stroke();
+    }
+
+    function tick(){ drawWatch(); requestAnimationFrame(tick); }
+    tick();
+
+    // color swatches
+    document.querySelectorAll('.color-swatch').forEach(el=>{
+      el.addEventListener('click', ()=>{ strapColor = el.dataset.color; document.querySelectorAll('.color-swatch').forEach(s=>s.style.outline=''); el.style.outline='3px solid rgba(255,255,255,0.06)'; });
+    });
+
+    // modal
+    const modal = document.getElementById('modal');
+    document.getElementById('buyNow').addEventListener('click', ()=> modal.classList.add('open'));
+    document.getElementById('closeModal').addEventListener('click', ()=> modal.classList.remove('open'));
+    document.getElementById('tryLive').addEventListener('click', ()=>{ window.scrollTo({top:0,behavior:'smooth'}); });
+
+    // Accessibility: allow Escape to close modal
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') modal.classList.remove('open'); });
+  </script>
+</body>
+</html>
